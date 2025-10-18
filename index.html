@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Alert System - QA Testing Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3B82F6;
+            --error-color: #EF4444;
+            --warning-color: #F59E0B;
+            --success-color: #10B981;
+            --info-color: #6366F1;
+            --neutral-color: #6B7280;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --border: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .testing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .test-section {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .test-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .test-section h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* Alert Base Styles */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid;
+            font-size: 0.9rem;
+            position: relative;
+            transition: all 0.3s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .alert.hidden {
+            opacity: 0;
+            transform: translateY(-10px);
+            margin-bottom: 0;
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-top: 1px;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-message {
+            color: inherit;
+            opacity: 0.9;
+        }
+
+        .alert-actions {
+            margin-top: 0.75rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        /* Alert Types */
+        .alert-error {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #991B1B;
+        }
+
+        .alert-error .alert-icon {
+            color: var(--error-color);
+        }
+
+        .alert-error .alert-close:hover {
+            background: #FEE2E2;
+        }
+
+        .alert-warning {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+        .alert-warning .alert-icon {
+            color: var(--warning-color);
+        }
+
+        .alert-warning .alert-close:hover {
+            background: #FEF3C7;
+        }
+
+        .alert-success {
+            background: #F0FDF4;
+            border-color: #BBF7D0;
+            color: #166534;
+        }
+
+        .alert-success .alert-icon {
+            color: var(--success-color);
+        }
+
+        .alert-success .alert-close:hover {
+            background: #DCFCE7;
+        }
+
+        .alert-info {
+            background: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1E40AF;
+        }
+
+        .alert-info .alert-icon {
+            color: var(--info-color);
+        }
+
+        .alert-info .alert-close:hover {
+            background: #DBEAFE;
+        }
+
+        /* Field Alert Styles */
+        .field-alert {
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .field-alert.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--error-color);
+        }
+
+        .form-input.success {
+            border-color: var(--success-color);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #F3F4F6;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #E5E7EB;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Toast Styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast.hide {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 2rem 2rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 1.5rem 2rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 2rem 2rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .testing-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .toast-container {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+
+        /* Alert stacking */
+        .alert-stack .alert {
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-stack .alert:last-child {
+            margin-bottom: 0;
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            .alert {
+                border-width: 2px;
+            }
+            
+            .btn {
+                border: 2px solid currentColor;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .alert,
+            .toast,
+            .modal-overlay,
+            .btn {
+                transition: none;
+            }
+        }
+
+        /* Focus management */
+        .alert:focus,
+        .btn:focus,
+        .form-input:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* Loading state */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚨 Advanced Alert System</h1>
+            <p>Comprehensive Alert Testing Suite for QA Automation</p>
+        </header>
+
+        <div class="testing-grid">
+            <!-- Basic Alerts Section -->
+            <section class="test-section">
+                <h2>📋 Basic Alerts</h2>
+                <div class="controls">
+                    <button class="btn btn-primary btn-small" onclick="showBasicAlert('error')">Show Error</button>
+                    <button class="btn btn-primary btn-small" onclick="showBasicAlert('warning')">Show Warning</button>
+                    <button class="btn btn-primary btn-small" onclick="showBasicAlert('success')">Show Success</button>
+                    <button class="btn btn-primary btn-small" onclick="showBasicAlert('info')">Show Info</button>
+                </div>
+                <div id="basicAlertContainer" aria-live="polite"></div>
+            </section>
+
+            <!-- Form Validation Section -->
+            <section class="test-section">
+                <h2>📝 Form Validation</h2>
+                <div id="formAlertContainer" aria-live="assertive"></div>
+                <form id="testForm" novalidate>
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username *</label>
+                        <input type="text" id="username" name="username" class="form-input" 
+                               data-testid="username-input" aria-describedby="usernameError">
+                        <div id="usernameError" class="field-alert alert-error" role="alert"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" id="email" name="email" class="form-input" 
+                               data-testid="email-input" aria-describedby="emailError">
+                        <div id="emailError" class="field-alert alert-error" role="alert"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password *</label>
+                        <input type="password" id="password" name="password" class="form-input" 
+                               data-testid="password-input" aria-describedby="passwordError">
+                        <div id="passwordError" class="field-alert alert-error" role="alert"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" data-testid="submit-btn">Submit Form</button>
+                </form>
+            </section>
+
+            <!-- Medium Alerts Section -->
+            <section class="test-section">
+                <h2>⚡ Medium Alerts</h2>
+                <div class="controls">
+                    <button class="btn btn-primary btn-small" onclick="showDismissibleAlert()">Dismissible Alert</button>
+                    <button class="btn btn-primary btn-small" onclick="showToast('success')">Success Toast</button>
+                    <button class="btn btn-primary btn-small" onclick="showToast('error')">Error Toast</button>
+                    <button class="btn btn-primary btn-small" onclick="showAlertWithActions()">Alert with Actions</button>
+                    <button class="btn btn-primary btn-small" onclick="showStackedAlerts()">Stack Alerts</button>
+                </div>
+                <div id="mediumAlertContainer" aria-live="polite"></div>
+            </section>
+
+            <!-- Advanced Alerts Section -->
+            <section class="test-section">
+                <h2>🚀 Advanced Alerts</h2>
+                <div class="controls">
+                    <button class="btn btn-primary btn-small" onclick="showModalAlert()">Modal Alert</button>
+                    <button class="btn btn-primary btn-small" onclick="showProgressAlert()">Progress Alert</button>
+                    <button class="btn btn-primary btn-small" onclick="simulateServerError()">Server Error Flow</button>
+                    <button class="btn btn-primary btn-small" onclick="showI18nAlert()">I18n Alert</button>
+                    <button class="btn btn-primary btn-small" onclick="runAccessibilityTest()">A11y Test</button>
+                </div>
+                <div id="advancedAlertContainer" aria-live="assertive"></div>
+                
+                <div class="progress-container" id="progressContainer" style="display: none;">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Test Results Section -->
+        <section class="test-section">
+            <h2>📊 Test Results & Logs</h2>
+            <div class="controls">
+                <button class="btn btn-secondary btn-small" onclick="clearAllAlerts()">Clear All Alerts</button>
+                <button class="btn btn-secondary btn-small" onclick="clearLogs()">Clear Logs</button>
+                <button class="btn btn-primary btn-small" onclick="runAllTests()">Run All Tests</button>
+            </div>
+            <div id="testLogs" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; font-family: monospace; font-size: 0.85rem; max-height: 200px; overflow-y: auto;"></div>
+        </section>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-labelledby="modalTitle" aria-describedby="modalBody">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Critical Alert</h3>
+            </div>
+            <div class="modal-body">
+                <div id="modalBody">This is a critical system alert that requires immediate attention.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="acknowledgeModal()">Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state management
+        const AlertSystem = {
+            toastCount: 0,
+            alertCount: 0,
+            logs: [],
+            i18n: {
+                en: {
+                    error: 'Error',
+                    warning: 'Warning',  
+                    success: 'Success',
+                    info: 'Information',
+                    close: 'Close',
+                    dismiss: 'Dismiss'
+                },
+                es: {
+                    error: 'Error',
+                    warning: 'Advertencia',
+                    success: 'Éxito',
+                    info: 'Información',
+                    close: 'Cerrar',
+                    dismiss: 'Descartar'
+                }
+            },
+            currentLang: 'en'
+        };
+
+        // Utility functions
+        function log(message) {
+            const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
+            AlertSystem.logs.push(`[${timestamp}] ${message}`);
+            updateTestLogs();
+        }
+
+        function updateTestLogs() {
+            const logsContainer = document.getElementById('testLogs');
+            logsContainer.innerHTML = AlertSystem.logs.slice(-20).join('\n');
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function generateId() {
+            return 'alert_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function getI18nText(key) {
+            return AlertSystem.i18n[AlertSystem.currentLang][key] || key;
+        }
+
+        // Alert creation functions
+        function createAlert(type, title, message, options = {}) {
+            const alertId = generateId();
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.id = alertId;
+            alert.setAttribute('role', 'alert');
+            alert.setAttribute('data-testid', `alert-${type}`);
+            
+            if (options.ariaLabel) {
+                alert.setAttribute('aria-label', options.ariaLabel);
+            }
+
+            const icons = {
+                error: '❌',
+                warning: '⚠️', 
+                success: '✅',
+                info: 'ℹ️'
+            };
+
+            let actionsHtml = '';
+            if (options.actions) {
+                actionsHtml = `<div class="alert-actions">${options.actions}</div>`;
+            }
+
+            let closeBtn = '';
+            if (options.dismissible !== false) {
+                closeBtn = `<button class="alert-close" onclick="dismissAlert('${alertId}')" 
+                           aria-label="${getI18nText('close')}" data-testid="alert-close">×</button>`;
+            }
+
+            alert.innerHTML = `
+                <span class="alert-icon" aria-hidden="true">${icons[type]}</span>
+                <div class="alert-content">
+                    ${title ? `<div class="alert-title">${title}</div>` : ''}
+                    <div class="alert-message">${message}</div>
+                    ${actionsHtml}
+                </div>
+                ${closeBtn}
+            `;
+
+            log(`Alert created: ${type} - ${title || message}`);
+            AlertSystem.alertCount++;
+            
+            return alert;
+        }
+
+        // Basic alert functions
+        function showBasicAlert(type) {
+            const container = document.getElementById('basicAlertContainer');
+            const messages = {
+                error: { title: getI18nText('error'), message: 'This is a basic error alert message.' },
+                warning: { title: getI18nText('warning'), message: 'This is a basic warning alert message.' },
+                success: { title: getI18nText('success'), message: 'This is a basic success alert message.' },
+                info: { title: getI18nText('info'), message: 'This is a basic info alert message.' }
+            };
+            
+            const alert = createAlert(type, messages[type].title, messages[type].message);
+            container.appendChild(alert);
+            
+            // Announce to screen readers
+            if (type === 'error') {
+                alert.setAttribute('aria-live', 'assertive');
+            }
+        }
+
+        function showDismissibleAlert() {
+            const container = document.getElementById('mediumAlertContainer');
+            const alert = createAlert('warning', 'Dismissible Alert', 
+                'This alert can be dismissed by clicking the X button.', 
+                { dismissible: true });
+            container.appendChild(alert);
+        }
+
+        function showAlertWithActions() {
+            const container = document.getElementById('mediumAlertContainer');
+            const actions = `
+                <button class="btn btn-primary btn-small" onclick="handleRetry()" data-testid="retry-btn">
+                    <span class="spinner" style="display: none;"></span>
+                    Retry
+                </button>
+                <button class="btn btn-secondary btn-small" onclick="handleUndo()" data-testid="undo-btn">Undo</button>
+            `;
+            
+            const alert = createAlert('error', 'Action Required', 
+                'The operation failed. You can retry or undo the last action.', 
+                { actions: actions });
+            container.appendChild(alert);
+        }
+
+        function showStackedAlerts() {
+            const container = document.getElementById('mediumAlertContainer');
+            const stackContainer = document.createElement('div');
+            stackContainer.className = 'alert-stack';
+            
+            const alerts = [
+                { type: 'error', message: 'First error in stack' },
+                { type: 'warning', message: 'Second warning in stack' },
+                { type: 'success', message: 'Third success in stack' }
+            ];
+            
+            alerts.forEach((alertData, index) => {
+                setTimeout(() => {
+                    const alert = createAlert(alertData.type, null, alertData.message);
+                    stackContainer.appendChild(alert);
+                    log(`Stacked alert ${index + 1} added`);
+                }, index * 300);
+            });
+            
+            container.appendChild(stackContainer);
+        }
+
+        // Toast functions
+        function showToast(type) {
+            const container = document.getElementById('toastContainer');
+            const toastId = generateId();
+            const messages = {
+                success: 'Operation completed successfully!',
+                error: 'An error occurred while processing your request.',
+                warning: 'Please review your input before continuing.',
+                info: 'New information is available.'
+            };
+            
+            const toast = createAlert(type, null, messages[type], { dismissible: true });
+            toast.classList.add('toast');
+            toast.id = toastId;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // Auto dismiss after 5 seconds
+            const timeoutId = setTimeout(() => {
+                dismissToast(toastId);
+            }, 5000);
+            
+            // Pause on hover
+            toast.addEventListener('mouseenter', () => clearTimeout(timeoutId));
+            toast.addEventListener('mouseleave', () => {
+                setTimeout(() => dismissToast(toastId), 2000);
+            });
+            
+            log(`Toast shown: ${type}`);
+        }
+
+        function dismissToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.classList.add('hide');
+                setTimeout(() => {
+                    toast.remove();
+                    log(`Toast dismissed: ${toastId}`);
+                }, 300);
+            }
+        }
+
+        // Form validation
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const errors = validateForm(formData);
+            
+            clearFormAlerts();
+            
+            if (errors.length > 0) {
+                showFormErrors(errors);
+                log(`Form validation failed: ${errors.length} errors`);
+            } else {
+                showFormSuccess();
+                log('Form validation passed');
+            }
+        });
+
+        // Real-time validation
+        ['username', 'email', 'password'].forEach(fieldName => {
+            const field = document.getElementById(fieldName);
+            field.addEventListener('blur', () => validateField(fieldName));
+            field.addEventListener('input', () => clearFieldError(fieldName));
+        });
+
+        function validateForm(formData) {
+            const errors = [];
+            const username = formData.get('username');
+            const email = formData.get('email');
+            const password = formData.get('password');
+            
+            if (!username || username.length < 3) {
+                errors.push({ field: 'username', message: 'Username must be at least 3 characters long.' });
+            }
+            
+            if (!email || !isValidEmail(email)) {
+                errors.push({ field: 'email', message: 'Please enter a valid email address.' });
+            }
+            
+            if (!password || password.length < 8) {
+                errors.push({ field: 'password', message: 'Password must be at least 8 characters long.' });
+            }
+            
+            return errors;
+        }
+
+        function validateField(fieldName) {
+            const field = document.getElementById(fieldName);
+            const value = field.value;
+            let error = null;
+            
+            switch (fieldName) {
+                case 'username':
+                    if (value && value.length < 3) {
+                        error = 'Username must be at least 3 characters long.';
+                    }
+                    break;
+                case 'email':
+                    if (value && !isValidEmail(value)) {
+                        error = 'Please enter a valid email address.';
+                    }
+                    break;
+                case 'password':
+                    if (value && value.length < 8) {
+                        error = 'Password must be at least 8 characters long.';
+                    }
+                    break;
+            }
+            
+            if (error) {
+                showFieldError(fieldName, error);
+            } else {
+                clearFieldError(fieldName);
+            }
+        }
+
+        function showFieldError(fieldName, message) {
+            const field = document.getElementById(fieldName);
+            const errorDiv = document.getElementById(fieldName + 'Error');
+            
+            field.classList.add('error');
+            field.classList.remove('success');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            
+            log(`Field error: ${fieldName} - ${message}`);
+        }
+
+        function clearFieldError(fieldName) {
+            const field = document.getElementById(fieldName);
+            const errorDiv = document.getElementById(fieldName + 'Error');
+            
+            field.classList.remove('error');
+            errorDiv.classList.remove('show');
+            errorDiv.textContent = '';
+            
+            if (field.value) {
+                field.classList.add('success');
+            }
+        }
+
+        function showFormErrors(errors) {
+            const container = document.getElementById('formAlertContainer');
+            const alert = createAlert('error', 'Form Validation Failed', 
+                `Please fix the following ${errors.length} error(s):`);
+            container.appendChild(alert);
+            
+            errors.forEach(error => {
+                showFieldError(error.field, error.message);
+            });
+            
+            // Focus on first error field
+            if (errors.length > 0) {
+                const firstErrorField = document.getElementById(errors[0].field);
+                firstErrorField.focus();
+            }
+        }
+
+        function showFormSuccess() {
+            const container = document.getElementById('formAlertContainer');
+            const alert = createAlert('success', 'Success!', 'Form submitted successfully.');
+            container.appendChild(alert);
+            
+            // Clear form and add success classes
+            ['username', 'email', 'password'].forEach(fieldName => {
+                const field = document.getElementById(fieldName);
+                field.classList.add('success');
+                field.classList.remove('error');
+            });
+        }
+
+        function clearFormAlerts() {
+            const container = document.getElementById('formAlertContainer');
+            container.innerHTML = '';
+            
+            ['username', 'email', 'password'].forEach(fieldName => {
+                clearFieldError(fieldName);
+            });
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Advanced features
+        function showModalAlert() {
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.add('show');
+            
+            // Focus management
+            const firstButton = modal.querySelector('.btn');
+            firstButton.focus();
+            
+            // Trap focus within modal
+            trapFocus(modal);
+            
+            log('Modal alert displayed');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.remove('show');
+            log('Modal alert closed');
+        }
+
+        function acknowledgeModal() {
+            showToast('success');
+            closeModal();
+            log('Modal alert acknowledged');
+        }
+
+        function showProgressAlert() {
+            const container = document.getElementById('advancedAlertContainer');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            
+            const alert = createAlert('info', 'Processing...', 
+                'Your request is being processed. Please wait.', 
+                { dismissible: false });
+            
+            container.appendChild(alert);
+            progressContainer.style.display = 'block';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        alert.remove();
+                        progressContainer.style.display = 'none';
+                        progressBar.style.width = '0%';
+                        showToast('success');
+                        log('Progress alert completed');
+                    }, 500);
+                }
+            }, 200);
+            
+            log('Progress alert started');
+        }
+
+        function simulateServerError() {
+            const container = document.getElementById('advancedAlertContainer');
+            
+            // Show loading state
+            const loadingAlert = createAlert('info', 'Loading...', 
+                'Connecting to server...', { dismissible: false });
+            loadingAlert.classList.add('loading');
+            container.appendChild(loadingAlert);
+            
+            // Simulate network delay
+            setTimeout(() => {
+                loadingAlert.remove();
+                
+                // Show server error
+                const actions = `
+                    <button class="btn btn-primary btn-small" onclick="retryServerRequest()" data-testid="retry-server-btn">
+                        Retry Request
+                    </button>
+                    <a href="#" class="btn btn-secondary btn-small" onclick="showErrorDetails(); return false;">
+                        View Details
+                    </a>
+                `;
+                
+                const errorAlert = createAlert('error', 'Server Error (500)', 
+                    'Unable to connect to the server. Please try again later.', 
+                    { actions: actions, ariaLabel: 'Server connection failed' });
+                
+                container.appendChild(errorAlert);
+                log('Server error simulated');
+            }, 2000);
+        }
+
+        function retryServerRequest() {
+            showToast('info');
+            log('Server request retried');
+        }
+
+        function showErrorDetails() {
+            const details = `
+                Error Code: 500
+                Timestamp: ${new Date().toISOString()}
+                Request ID: ${generateId()}
+                User Agent: ${navigator.userAgent.substring(0, 50)}...
+            `;
+            
+            alert('Error Details:\n' + details);
+            log('Error details viewed');
+        }
+
+        function showI18nAlert() {
+            // Toggle language
+            AlertSystem.currentLang = AlertSystem.currentLang === 'en' ? 'es' : 'en';
+            
+            const container = document.getElementById('advancedAlertContainer');
+            const alert = createAlert('info', getI18nText('info'), 
+                `Language switched to ${AlertSystem.currentLang.toUpperCase()}. This demonstrates internationalization support.`);
+            
+            container.appendChild(alert);
+            log(`I18n alert shown in ${AlertSystem.currentLang}`);
+        }
+
+        function runAccessibilityTest() {
+            const container = document.getElementById('advancedAlertContainer');
+            
+            // Create accessible alert
+            const alert = createAlert('success', 'Accessibility Test', 
+                'This alert includes ARIA roles, live regions, and focus management.', 
+                { ariaLabel: 'Accessibility features demonstration' });
+            
+            alert.setAttribute('aria-live', 'assertive');
+            alert.setAttribute('aria-atomic', 'true');
+            alert.setAttribute('tabindex', '0');
+            
+            container.appendChild(alert);
+            
+            // Focus the alert
+            alert.focus();
+            
+            log('Accessibility test completed - Alert focused and announced');
+        }
+
+        // Action handlers
+        function handleRetry() {
+            const btn = event.target;
+            const spinner = btn.querySelector('.spinner');
+            
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btn.textContent = '';
+            btn.appendChild(spinner);
+            btn.appendChild(document.createTextNode(' Retrying...'));
+            
+            setTimeout(() => {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                btn.textContent = 'Retry';
+                showToast('success');
+                log('Retry action completed');
+            }, 2000);
+            
+            log('Retry action initiated');
+        }
+
+        function handleUndo() {
+            showToast('info');
+            log('Undo action executed');
+        }
+
+        function dismissAlert(alertId) {
+            const alert = document.getElementById(alertId);
+            if (alert) {
+                alert.classList.add('hidden');
+                setTimeout(() => {
+                    alert.remove();
+                    log(`Alert dismissed: ${alertId}`);
+                }, 300);
+            }
+        }
+
+        // Utility functions
+        function trapFocus(element) {
+            const focusableElements = element.querySelectorAll(
+                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+            
+            element.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    if (e.shiftKey) {
+                        if (document.activeElement === firstElement) {
+                            lastElement.focus();
+                            e.preventDefault();
+                        }
+                    } else {
+                        if (document.activeElement === lastElement) {
+                            firstElement.focus();
+                            e.preventDefault();
+                        }
+                    }
+                }
+                
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        }
+
+        function clearAllAlerts() {
+            // Clear all alert containers
+            ['basicAlertContainer', 'formAlertContainer', 'mediumAlertContainer', 
+             'advancedAlertContainer', 'toastContainer'].forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (container) {
+                    container.innerHTML = '';
+                }
+            });
+            
+            // Reset form states
+            ['username', 'email', 'password'].forEach(fieldName => {
+                const field = document.getElementById(fieldName);
+                field.classList.remove('error', 'success');
+                field.value = '';
+            });
+            
+            // Hide progress
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressBar').style.width = '0%';
+            
+            // Close modal
+            document.getElementById('modalOverlay').classList.remove('show');
+            
+            AlertSystem.alertCount = 0;
+            log('All alerts cleared');
+        }
+
+        function clearLogs() {
+            AlertSystem.logs = [];
+            updateTestLogs();
+        }
+
+        function runAllTests() {
+            log('=== Running All Tests ===');
+            clearAllAlerts();
+            
+            const tests = [
+                () => showBasicAlert('error'),
+                () => showBasicAlert('success'), 
+                () => setTimeout(() => showDismissibleAlert(), 500),
+                () => setTimeout(() => showToast('info'), 1000),
+                () => setTimeout(() => showAlertWithActions(), 1500),
+                () => setTimeout(() => showProgressAlert(), 2000),
+                () => setTimeout(() => runAccessibilityTest(), 4000)
+            ];
+            
+            tests.forEach(test => test());
+            log('All tests initiated');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            // ESC key closes modal
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('modalOverlay');
+                if (modal.classList.contains('show')) {
+                    closeModal();
+                }
+            }
+            
+            // Ctrl+Alt+C clears all alerts
+            if (e.ctrlKey && e.altKey && e.key === 'c') {
+                clearAllAlerts();
+                e.preventDefault();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Alert System initialized');
+            log('Keyboard shortcuts: ESC (close modal), Ctrl+Alt+C (clear all)');
+            
+            // Simulate initial load
+            setTimeout(() => {
+                showToast('info');
+            }, 1000);
+        });
+
+        // Performance monitoring
+        let performanceObserver;
+        if ('PerformanceObserver' in window) {
+            performanceObserver = new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                    if (entry.entryType === 'measure') {
+                        log(`Performance: ${entry.name} took ${entry.duration.toFixed(2)}ms`);
+                    }
+                }
+            });
+            performanceObserver.observe({ entryTypes: ['measure'] });
+        }
+
+        // Accessibility announcements
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'assertive');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.className = 'sr-only';
+            announcement.style.position = 'absolute';
+            announcement.style.left = '-10000px';
+            announcement.style.width = '1px';
+            announcement.style.height = '1px';
+            announcement.style.overflow = 'hidden';
+            
+            document.body.appendChild(announcement);
+            announcement.textContent = message;
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Export for testing
+        window.AlertSystem = AlertSystem;
+        window.showBasicAlert = showBasicAlert;
+        window.showToast = showToast;
+        window.clearAllAlerts = clearAllAlerts;
+        
+    </script>
+</body>
+</html>
